@@ -2,21 +2,21 @@ package io.github.opendonationassistant.discord.listener.handler;
 
 import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
+import io.github.opendonationassistant.events.discord.DiscordCommand;
 import io.github.opendonationassistant.integration.discord.DiscordClient;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
-import org.jspecify.annotations.Nullable;
 
 @Singleton
+@Validated
 public class SendDiscordMessageHandler
-  extends AbstractMessageHandler<
-    SendDiscordMessageHandler.SendDiscordMessageCommand
-  > {
+  extends AbstractMessageHandler<DiscordCommand.SendDiscordMessageCommand> {
 
   private final ODALogger log = new ODALogger(this);
   private final DiscordClient discord;
@@ -28,7 +28,8 @@ public class SendDiscordMessageHandler
   }
 
   @Override
-  public void handle(SendDiscordMessageCommand message) throws IOException {
+  public void handle(@Valid DiscordCommand.SendDiscordMessageCommand message)
+    throws IOException {
     try {
       var response = discord
         .sendMessage(
@@ -64,13 +65,4 @@ public class SendDiscordMessageHandler
       );
     }
   }
-
-  @Serdeable
-  public static record SendDiscordMessageCommand(
-    String recipientId,
-    String refreshTokenId,
-    String channelId,
-    String content,
-    @Nullable Boolean tts
-  ) {}
 }

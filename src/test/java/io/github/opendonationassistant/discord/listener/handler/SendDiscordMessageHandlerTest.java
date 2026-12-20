@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.github.opendonationassistant.events.discord.DiscordCommand;
 import io.github.opendonationassistant.integration.discord.DiscordApi.DiscordMessageResponse;
 import io.github.opendonationassistant.integration.discord.DiscordClient;
 import io.micronaut.serde.ObjectMapper;
@@ -26,8 +27,8 @@ public class SendDiscordMessageHandlerTest {
     handler = new SendDiscordMessageHandler(mock(ObjectMapper.class), discord);
   }
 
-  private static SendDiscordMessageHandler.SendDiscordMessageCommand command() {
-    return new SendDiscordMessageHandler.SendDiscordMessageCommand(
+  private static DiscordCommand.SendDiscordMessageCommand command() {
+    return new DiscordCommand.SendDiscordMessageCommand(
       "recipient",
       "refresh-token",
       "channel",
@@ -81,7 +82,7 @@ public class SendDiscordMessageHandlerTest {
 
     assertDoesNotThrow(() ->
       handler.handle(
-        new SendDiscordMessageHandler.SendDiscordMessageCommand(
+        new DiscordCommand.SendDiscordMessageCommand(
           "recipient",
           "refresh-token",
           "channel",

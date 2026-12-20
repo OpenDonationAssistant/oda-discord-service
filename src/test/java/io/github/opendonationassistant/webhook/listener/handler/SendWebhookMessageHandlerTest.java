@@ -6,8 +6,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.opendonationassistant.events.discord.DiscordCommand;
 import io.github.opendonationassistant.integration.webhook.WebhookClient;
-import io.github.opendonationassistant.webhook.listener.handler.SendWebhookMessageHandler.SendDiscordWebhookMessageCommand;
 import io.github.opendonationassistant.webhook.repository.Webhook;
 import io.github.opendonationassistant.webhook.repository.WebhookDataRepository;
 import io.micronaut.serde.ObjectMapper;
@@ -37,8 +37,11 @@ public class SendWebhookMessageHandlerTest {
     return new Webhook(id, "recipient-1", url, enabled);
   }
 
-  private static SendDiscordWebhookMessageCommand command() {
-    return new SendDiscordWebhookMessageCommand("recipient-1", "hello");
+  private static DiscordCommand.SendDiscordWebhookMessageCommand command() {
+    return new DiscordCommand.SendDiscordWebhookMessageCommand(
+      "recipient-1",
+      "hello"
+    );
   }
 
   @Test

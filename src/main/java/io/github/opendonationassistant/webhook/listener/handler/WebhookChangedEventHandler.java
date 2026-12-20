@@ -2,21 +2,21 @@ package io.github.opendonationassistant.webhook.listener.handler;
 
 import io.github.opendonationassistant.commons.logging.ODALogger;
 import io.github.opendonationassistant.events.AbstractMessageHandler;
-import io.github.opendonationassistant.events.HasRecipientId;
+import io.github.opendonationassistant.events.webhook.WebhookChangedEvent;
 import io.github.opendonationassistant.webhook.repository.Webhook;
 import io.github.opendonationassistant.webhook.repository.WebhookDataRepository;
 import io.micronaut.serde.ObjectMapper;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.Map;
 
 @Singleton
+@Validated
 public class WebhookChangedEventHandler
-  extends AbstractMessageHandler<
-    WebhookChangedEventHandler.WebhookChangedEvent
-  > {
+  extends AbstractMessageHandler<WebhookChangedEvent> {
 
   private final ODALogger log = new ODALogger(this);
   private final WebhookDataRepository repository;
@@ -31,7 +31,7 @@ public class WebhookChangedEventHandler
   }
 
   @Override
-  public void handle(WebhookChangedEvent message) throws IOException {
+  public void handle(@Valid WebhookChangedEvent message) throws IOException {
     if (message.type() != WebhookChangedEvent.Type.DISCORD) {
       log.debug(
         "Skipping non-Discord webhook",
@@ -60,30 +60,6 @@ public class WebhookChangedEventHandler
         )
       );
       case WEBHOOK_DELETED -> repository.deleteById(message.id());
-    }
-  }
-
-  @Serdeable
-  public static record WebhookChangedEvent(
-    String id,
-    String recipientId,
-    String url,
-    Type type,
-    boolean enabled,
-    Event event
-  )
-    implements HasRecipientId {
-    @Serdeable
-    public static enum Type {
-      DISCORD,
-      TELEGRAM,
-    }
-
-    @Serdeable
-    public static enum Event {
-      WEBHOOK_CREATED,
-      WEBHOOK_UPDATED,
-      WEBHOOK_DELETED,
     }
   }
 }
